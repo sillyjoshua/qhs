@@ -1,0 +1,9 @@
+target/
+src-tauri/target/
+src-tauri/gen/
+bin/cloudflared.exe
+bin/*.exe
+*.log
+*.pdb
+.DS_Store
+Thumbs.db

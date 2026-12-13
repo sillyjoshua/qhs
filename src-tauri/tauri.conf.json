@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "QHS",
+  "version": "0.1.0",
+  "identifier": "com.qhs.quickhostserver",
+  "build": {
+    "frontendDist": "../web"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "QHS - Quick Host Server",
+        "width": 760,
+        "height": 820,
+        "minWidth": 660,
+        "minHeight": 700,
+        "resizable": true,
+        "center": true,
+        "theme": "Light"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../bin/cloudflared.exe": "bin/cloudflared.exe",
+      "resources/WebView2Loader.dll": "WebView2Loader.dll"
+    }
+  }
+}

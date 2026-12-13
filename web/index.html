@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QHS - Quick Host Server</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="logo">Q</div>
+      <div>
+        <h1>QHS <span>Quick Host Server</span></h1>
+        <p>Share a folder from this PC on the internet in seconds.</p>
+      </div>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden">
+    <div class="banner-text">
+      <strong>cloudflared.exe not found</strong>
+      <p>Put <code>cloudflared.exe</code> in the app's <code>bin</code> folder, or install
+         cloudflared and add it to PATH. Then click Re-check.</p>
+    </div>
+    <div class="banner-actions">
+      <button id="open-bin" class="btn ghost">Open bin folder</button>
+      <button id="recheck" class="btn secondary">Re-check</button>
+    </div>
+  </div>
+
+  <main>
+    <section class="card">
+      <h2>What to share</h2>
+
+      <div class="field-row">
+        <label for="folder">Folder</label>
+        <div class="input-group">
+          <input id="folder" type="text" placeholder="Choose a folder&hellip;"
+                 spellcheck="false" autocomplete="off">
+          <button id="browse" class="btn secondary">Browse&hellip;</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label for="port">Port</label>
+        <div class="inline">
+          <input id="port" type="number" min="1" max="65535" value="8080">
+          <span class="hint">Local server binds to 127.0.0.1 only</span>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label for="pin">Access</label>
+        <div class="pin-row">
+          <label class="check">
+            <input id="pin-enabled" type="checkbox">
+            <span>Require PIN</span>
+          </label>
+          <input id="pin" type="password" maxlength="64"
+                 placeholder="PIN (min. 4 characters)" disabled>
+        </div>
+      </div>
+      <p class="hint pin-hint">Visitors enter the PIN as the password; any username works.</p>
+    </section>
+
+    <button id="action" class="action primary">Start Hosting</button>
+    <div id="progress" class="progress hidden"><div></div></div>
+
+    <section class="status-card">
+      <span id="dot" class="dot"></span>
+      <div class="status-text">
+        <div id="status-title" class="status-title">Stopped</div>
+        <div id="status-detail" class="status-detail">Pick a folder and press Start Hosting.</div>
+      </div>
+    </section>
+
+    <section class="card link-card">
+      <div class="link-head">
+        <h2>Public link</h2>
+        <span id="local-url" class="local"></span>
+      </div>
+      <div class="link-row">
+        <span id="public-url" class="public-link disabled" tabindex="0"
+              title="Click to open">Not hosting yet</span>
+        <div class="link-actions">
+          <button id="copy" class="btn secondary" disabled>Copy Link</button>
+          <button id="open" class="btn ghost" disabled>Open</button>
+        </div>
+      </div>
+      <p id="link-hint" class="hint">The link is created by Cloudflare and is temporary.</p>
+    </section>
+
+    <section class="log-card">
+      <div class="log-head">
+        <h2>Activity</h2>
+        <button id="clear-log" class="link-btn">Clear</button>
+      </div>
+      <pre id="log" class="log"></pre>
+    </section>
+  </main>
+
+  <footer>
+    Quick Tunnel links are public and temporary. Use a PIN for anything sensitive.
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="main.js" defer></script>
+</body>
+</html>
