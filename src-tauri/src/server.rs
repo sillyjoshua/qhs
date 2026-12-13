@@ -113,29 +113,37 @@ async fn spawn(
     let root = std::fs::canonicalize(&root)
         .map_err(|err| format!("Cannot open that folder: {err}"))?;
 
-    let listener = TcpListener::bind(("127.0.0.1", port))
-        .await
-        .map_err(|err| {
-            if port == 0 {
-                format!("Could not start the local server: {err}")
-            } else {
-                format!("Port {port} is already in use or unavailable ({err}).")
-            }
-        })?;
-    let actual_port = listener
-        .local_addr()
-        .map_err(|err| err.to_string())?
-        .port();
-
-    let ctx = Arc::new(ServerCtx {
-        files: ServeDir::new(root.clone()),
-        root,
-        pin,
-        app: app.clone(),
-    });
-
-    let router = Router::new().fallback(handle).with_state(ctx);
+    // The listener must be created and served on the same runtime, so the bind
+    // happens inside the spawned task and the bound port is reported back.
+    let (ready, bound) = tokio::sync::oneshot::channel();
     let task = tauri::async_runtime::spawn(async move {
+        let listener = match TcpListener::bind(("127.0.0.1", port)).await {
+            Ok(listener) => listener,
+            Err(err) => {
+                let _ = ready.send(Err(err.to_string()));
+                return;
+            }
+        };
+        let actual_port = match listener.local_addr() {
+            Ok(addr) => addr.port(),
+            Err(err) => {
+                let _ = ready.send(Err(err.to_string()));
+                return;
+            }
+        };
+
+        let ctx = Arc::new(ServerCtx {
+            files: ServeDir::new(root.clone()),
+            root,
+            pin,
+            app: app.clone(),
+        });
+        let router = Router::new().fallback(handle).with_state(ctx);
+
+        if ready.send(Ok(actual_port)).is_err() {
+            return;
+        }
+
         if let Err(err) = axum::serve(listener, router).await {
             if let Some(app) = app {
                 use tauri::Emitter;
@@ -144,10 +152,24 @@ async fn spawn(
         }
     });
 
-    Ok(LocalServer {
-        task,
-        port: actual_port,
-    })
+    match bound.await {
+        Ok(Ok(actual_port)) => Ok(LocalServer {
+            task,
+            port: actual_port,
+        }),
+        Ok(Err(err)) => {
+            task.abort();
+            Err(if port == 0 {
+                format!("Could not start the local server: {err}")
+            } else {
+                format!("Port {port} is already in use or unavailable ({err}).")
+            })
+        }
+        Err(_) => {
+            task.abort();
+            Err("Could not start the local server.".into())
+        }
+    }
 }
 
 async fn handle(State(ctx): State<Arc<ServerCtx>>, req: Request) -> Response<Body> {
